@@ -1,0 +1,22 @@
+databases:
+  - name: capital-tracker-db
+    plan: free
+    databaseName: capital_tracker
+    user: ct_user
+
+services:
+  - type: web
+    name: capital-tracker
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: capital-tracker-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.11.0
